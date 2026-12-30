@@ -1,7 +1,7 @@
 # WorldSwitcher
 
 A datapack for one multi-world Minecraft Fabric server. `/trigger <world>` moves a player
-between worlds and returns them to their last position there. Current version: 3.0.0.
+between worlds and returns them to their last position there. Current version: 3.1.0.
 
 The owner may still say "WorldBack". That is WorldSwitcher's name before 3.0.0.
 
@@ -44,13 +44,15 @@ Nothing here was ever run on a server by its author; there was no Minecraft serv
 
 - The owner reported the early multi-world version (2.0.0) "working well".
 - Inventories were shared at first because worlds had not joined a Worlds group. Fixed by joining them; not a pack bug.
-- **No in-game confirmation yet:** the countdown and its cancelling, and the permission denies.
+- **No in-game confirmation yet:** the countdown and its cancelling, the permission denies, and everything added in 3.1.0.
 
 Test these first:
 
 1. `/trigger plots` and back: position, facing and dimension restored, including when leaving from the Nether.
 2. Countdown: finishes at 5 seconds; cancelled by a hit; waits for landing if the player is mid-air at zero; cancelled by logging out.
 3. `worldswitcher.deny.battle true` blocks a normal player, and does not block an admin with `*`.
+4. Stand still through a whole countdown, then try again and take one step: the second attempt must cancel with "you moved", and looking around must not cancel it.
+5. Effects: the teleport sound and smoke are seen and heard by a bystander at both ends, the arrival line appears in chat, and a refused switch gives the dud sound.
 
 ## Layout
 
@@ -65,8 +67,13 @@ Flow for `/trigger plots`:
 1. `internal/place` enables the trigger, sees the score, and calls `go`.
 2. `internal/go` checks: already teleporting, already there, denied, on solid ground. Then it starts the countdown.
 3. `internal/countdown` runs every tick: cancels, shows the number, or finishes.
-4. `internal/travel` runs `capture`, then `save` (old place), then `restore` (new place).
+4. `internal/travel` runs `capture`, `save` (old place), `puff` (effects where they left),
+   then `restore` (new place), and announces the arrival in chat.
 5. `internal/restore` calls `teleport` if there is a saved position and `resume` is `"yes"`; otherwise it runs `worlds tp`, which goes to the world's spawn.
+6. `tick` plays `puff` again the tick after arrival, so the far-end effect happens in the new world.
+
+Refusals go through `internal/deny` (message, then `internal/fail`); cancellations go through
+`internal/cancel` (message, then `internal/fail`). `internal/fail` is the dud sound and smoke.
 
 ### State
 
@@ -79,6 +86,8 @@ Flow for `/trigger plots`:
 | score `worldback.to` | Pending destination number. Also `#count`, `#to.<name>` |
 | score `worldback.timer` | Ticks left. Also `#seconds`, `#20`, `#part`, `#left` |
 | scores `worldback.hurt`, `.absorbed`, `.left` | Stat counters, zeroed when a countdown starts |
+| scores `worldback.lockx`, `.locky`, `.lockz` | Where the player stood when the countdown began, in hundredths of a block. Also `#moved` |
+| score `worldback.arrive` | Set to 1 on arrival; `tick` plays the far-end effect and clears it |
 
 ### Rules to keep
 
@@ -86,7 +95,9 @@ Flow for `/trigger plots`:
 - **Do not store per-player state in entity tags.** Worlds saves tags separately per group, so a tag set in one world is missing or stale in another. Scores and storage are global.
 - **Keep `if permission` alone in its own macro function** (`internal/check_denied`). Without Vanilla Permissions that line does not parse; isolated, only the check fails and worlds stay open.
 - **Worlds stay open by default.** The owner asked for the pack not to restrict anything itself; LuckPerms decides.
-- **Keep the solid-ground check at both start and finish.** It stops players cancelling a fall by switching worlds.
+- **Keep the solid-ground check at both start and finish.** It stops players cancelling a fall by switching worlds. Since 3.1.0 a fall also counts as moving, so it cancels anyway; the ground check stays as a second line of defence.
+- **The stand-still tolerance is 0.2 of a block, written as `-20..20` in `internal/countdown`.** It is compared in hundredths of a block because scoreboards hold whole numbers only. Anything tighter cancels on floating-point jitter.
+- **Sounds and particles live in three one-purpose functions** (`internal/puff`, `internal/fail`, `internal/deny`). Change the sound in one place, not at each call site.
 - **Macro values are strings.** `resume` is `"yes"`/`"no"` because a boolean loses its type when passed through a macro.
 - Any world not in the list counts as part of survival. That is right for a survival-type world and wrong for an ungrouped creative one.
 
@@ -104,6 +115,8 @@ Flow for `/trigger plots`:
 - `worldback.id` is stored by player name, so a name change starts that player with no saved positions.
 - If a saved world is deleted, the teleport fails with no message. After `battle` is replaced this does not matter, because it always uses spawn.
 - `load` removes a scoreboard called `creative` (left over from 1.0.0) and re-adds it only if a world has that name.
+- The arrival sound and smoke are fired a tick after the teleport, because the Worlds mod may not
+  finish a cross-world move within the same tick. Unverified: nobody has watched it in game.
 
 ## Worlds mod facts
 
@@ -131,7 +144,8 @@ Then add a line to `worlds.mcfunction` and run `/reload`.
 
 - Semantic versioning. Major = the owner must change something, or a command changes.
 - The version is in two places, `pack.mcmeta` and line 1 of `load.mcfunction`. The build fails if they differ. Update `CHANGELOG.md` too.
-- File name: `worldswitcher-<version>-mc<minecraft>.zip`.
+- Release file name: `WorldSwitcher-v<version>-mc<game version>.zip`, built from the pack's own
+  description line, so the name in `pack.mcmeta` decides it.
 - `pack.mcmeta` declares formats 95 to 999 so the pack keeps loading after updates. Minecraft 26.4 is data pack format 129. Older versions are untested despite the declared range.
 - Tell the owner about manual steps, and if edited files must be carried over.
 

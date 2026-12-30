@@ -2,6 +2,15 @@
 
 WorldSwitcher (called WorldBack before 3.0.0).
 
+## 3.1.0
+- The player must stand still for the whole countdown. Moving more than 0.2 of a block in any
+  direction cancels it with "Teleport cancelled: you moved." Looking around is still allowed.
+- A teleport sound and a puff of smoke now play at the spot the player leaves from and again at
+  the spot they arrive at, for everyone within 24 blocks.
+- Arriving announces "<player> traveled to <world>" in chat to the whole server.
+- Every refusal and cancellation now plays a dud sound and a wisp of smoke for the player.
+- Release files are named `WorldSwitcher-v<version>-mc<game version>.zip`.
+
 ## 3.0.0
 - Renamed from WorldBack. Function namespace is now `worldswitcher`; scoreboards and storage keep `worldback`.
 - Removed the in-pack restricted list. Worlds are open unless LuckPerms sets `worldswitcher.deny.<name>`.

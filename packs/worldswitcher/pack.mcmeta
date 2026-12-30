@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "WorldSwitcher v3.0.0 for Minecraft 26.4 - switch worlds with /trigger and return to your last position",
+    "description": "WorldSwitcher v3.1.0 for Minecraft 26.4 - switch worlds with /trigger and return to your last position",
     "min_format": 95,
     "max_format": 999
   }

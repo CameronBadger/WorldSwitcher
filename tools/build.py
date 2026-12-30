@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = {
     "name": "plots", "world": "minecraft:plots", "resume": "yes", "reason": "you died",
     "from": "survival", "to": "plots", "id": "3", "dim": "minecraft:the_nether",
+    "msg": "You are already in plots.", "color": "yellow",
     "x": "1.5", "y": "64.0", "z": "-3.25", "yaw": "90.0", "pitch": "1.5",
     "objective": "deaths",
 }
@@ -21,13 +22,13 @@ SAMPLES = {
 
 def version_of(pack):
     text = json.loads((pack / "pack.mcmeta").read_text())["pack"]["description"]
-    m = re.search(r"v(\d+\.\d+\.\d+) for Minecraft (\S+)", text)
+    m = re.search(r"(\S+) v(\d+\.\d+\.\d+) for Minecraft (\S+)", text)
     if not m:
-        sys.exit(f"{pack.name}: description needs 'vX.Y.Z for Minecraft N'")
+        sys.exit(f"{pack.name}: description needs '<Name> vX.Y.Z for Minecraft N'")
     load = (pack / "data" / pack.name / "function" / "load.mcfunction").read_text()
-    if f"v{m[1]} for Minecraft {m[2]}" not in load.splitlines()[0]:
+    if f"{m[1]} v{m[2]} for Minecraft {m[3]}" not in load.splitlines()[0]:
         sys.exit(f"{pack.name}: version in load.mcfunction line 1 differs from pack.mcmeta")
-    return m[1], m[2]
+    return m[1], m[2], m[3]
 
 
 def check(pack):
@@ -65,13 +66,13 @@ def main():
     failed = False
     for name in names:
         pack = ROOT / "packs" / name
-        version, mc = version_of(pack)
+        title, version, mc = version_of(pack)
         problems = check(pack)
         if problems:
             failed = True
             print(f"FAILED {name}\n  " + "\n  ".join(problems))
             continue
-        target = ROOT / "dist" / f"{name}-{version}-mc{mc}.zip"
+        target = ROOT / "dist" / f"{title}-v{version}-mc{mc}.zip"
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(pack.rglob("*")):
                 if f.is_file():
