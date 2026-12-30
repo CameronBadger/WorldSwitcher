@@ -1,4 +1,4 @@
-# WorldSwitcher v3.1.0 for Minecraft 26.4 (needs the Worlds mod)
+# WorldSwitcher v3.2.0 for Minecraft 26.4 (needs the Worlds mod)
 # Formerly WorldBack: scoreboards and storage keep the old name so saved positions carry over
 scoreboard objectives add worldback.id dummy
 scoreboard objectives add worldback.to dummy
