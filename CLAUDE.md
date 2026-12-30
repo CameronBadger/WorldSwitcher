@@ -1,7 +1,7 @@
 # WorldSwitcher
 
 A datapack for one multi-world Minecraft Fabric server. `/trigger <world>` moves a player
-between worlds and returns them to their last position there. Current version: 3.1.0.
+between worlds and returns them to their last position there. Current version: 3.3.0.
 
 The owner may still say "WorldBack". That is WorldSwitcher's name before 3.0.0.
 
@@ -34,6 +34,11 @@ python3 tools/build.py     # check and zip the pack into dist/
 `tools/run_mecha.py` is a wrapper the build calls; it exists only so the checker can
 print on Windows when its output is captured. Do not call it by hand.
 
+**The check cannot tell whether a sound or particle name exists.** It validates the shape of a
+command, so `playsound minecraft:entity.villager.not_real` passes and is then silent in game.
+The four sound names this pack uses were checked by hand against `minecraft/sounds.json` in the
+game's own downloaded assets (2049 entries); do the same for any new sound.
+
 The check covers vanilla syntax only. It cannot check `worlds ...` or `if permission ...`, and it does not run anything.
 
 To deploy: remove the pack's old zip from `<world>/datapacks`, add the new one, run `/reload`, confirm with `/datapack list`.
@@ -52,7 +57,8 @@ Test these first:
 2. Countdown: finishes at 5 seconds; cancelled by a hit; waits for landing if the player is mid-air at zero; cancelled by logging out.
 3. `worldswitcher.deny.battle true` blocks a normal player, and does not block an admin with `*`.
 4. Stand still through a whole countdown, then try again and take one step: the second attempt must cancel with "you moved", and looking around must not cancel it.
-5. Effects: the teleport sound and smoke are seen and heard by a bystander at both ends, the arrival line appears in chat, and a refused switch gives the dud sound.
+5. Effects: a tick sounds on each of 5, 4, 3, 2, 1; the teleport sound is heard before the world changes, and again on arrival; the arrival line appears in chat.
+6. Failure sounds: cancel one switch by stepping away and another by taking a hit, and confirm the dud sound plays both times.
 
 ## Layout
 
@@ -66,9 +72,10 @@ Flow for `/trigger plots`:
 
 1. `internal/place` enables the trigger, sees the score, and calls `go`.
 2. `internal/go` checks: already teleporting, already there, denied, on solid ground. Then it starts the countdown.
-3. `internal/countdown` runs every tick: cancels, shows the number, or finishes.
-4. `internal/travel` runs `capture`, `save` (old place), `puff` (effects where they left),
-   then `restore` (new place), and announces the arrival in chat.
+3. `internal/countdown` runs every tick: cancels, ticks and shows the number, plays `puff` ten
+   ticks before the end, or finishes.
+4. `internal/travel` runs `capture`, `save` (old place), then `restore` (new place), and
+   announces the arrival in chat.
 5. `internal/restore` calls `teleport` if there is a saved position and `resume` is `"yes"`; otherwise it runs `worlds tp`, which goes to the world's spawn.
 6. `tick` plays `puff` again the tick after arrival, so the far-end effect happens in the new world.
 
@@ -98,8 +105,23 @@ Refusals go through `internal/deny` (message, then `internal/fail`); cancellatio
 - **Keep the solid-ground check at both start and finish.** It stops players cancelling a fall by switching worlds. Since 3.1.0 a fall also counts as moving, so it cancels anyway; the ground check stays as a second line of defence.
 - **The stand-still tolerance is 0.2 of a block, written as `-20..20` in `internal/countdown`.** It is compared in hundredths of a block because scoreboards hold whole numbers only. Anything tighter cancels on floating-point jitter.
 - **Sounds and particles live in three one-purpose functions** (`internal/puff`, `internal/fail`, `internal/deny`). Change the sound in one place, not at each call site.
+- **The travel sound fires at `worldback.timer` 10, not at 0.** A sound started in the world the
+  player is leaving stops when they leave it, so it needs a half-second head start to be heard.
+  The countdown still runs its full length; the lead-in sits inside the last second, not after it.
+- **The player's own feedback sounds use the `master` category, not `player`.** A guest with the
+  Players slider down would otherwise get silent confirmation of everything. The travel sound
+  keeps `player`, because it is a world sound that bystanders hear.
+- **Keep the version in step across four places.** `pack.mcmeta`, line 1 of `load.mcfunction`,
+  the reload message and `check.mcfunction`; the build fails if any copy disagrees.
 - **Macro values are strings.** `resume` is `"yes"`/`"no"` because a boolean loses its type when passed through a macro.
 - Any world not in the list counts as part of survival. That is right for a survival-type world and wrong for an ungrouped creative one.
+
+### Diagnosing silence
+
+`/function worldswitcher:check`, run in game by an operator, plays every sound and both particle
+effects and teleports nobody. It exists because a silent pack has two very different causes: the
+function never ran, or the sound never reached the client. The reload message names the version
+for the same reason, so a stale install can be spotted in one line of chat.
 
 ### Permissions
 
@@ -117,6 +139,9 @@ Refusals go through `internal/deny` (message, then `internal/fail`); cancellatio
 - `load` removes a scoreboard called `creative` (left over from 1.0.0) and re-adds it only if a world has that name.
 - The arrival sound and smoke are fired a tick after the teleport, because the Worlds mod may not
   finish a cross-world move within the same tick. Unverified: nobody has watched it in game.
+- Cancelling inside the last half second still plays the travel sound, because it has already
+  started. The dud sound follows it. Shortening the lead-in would make the travel sound harder
+  to hear, which is the problem it exists to solve.
 
 ## Worlds mod facts
 
