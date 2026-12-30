@@ -20,7 +20,7 @@ scoreboard players operation #part worldback.timer %= #20 worldback.timer
 scoreboard players operation #left worldback.timer = @s worldback.timer
 scoreboard players operation #left worldback.timer /= #20 worldback.timer
 $execute if score @s worldback.timer matches 1.. if score #part worldback.timer matches 0 run title @s actionbar [{text:"Teleporting to $(name) in ",color:"yellow"},{score:{name:"#left",objective:"worldback.timer"},color:"gold",bold:true}]
-execute if score @s worldback.timer matches 1.. if score #part worldback.timer matches 0 at @s run playsound minecraft:block.note_block.hat player @s ~ ~ ~ 0.8 1.2
+execute if score @s worldback.timer matches 1.. if score #part worldback.timer matches 0 at @s run playsound minecraft:block.note_block.hat master @s ~ ~ ~ 0.8 1.2
 # Half a second before the move, so the player hears it before the world changes
 execute if score @s worldback.timer matches 10 run function worldswitcher:internal/puff
 execute if score @s worldback.timer matches 1.. run return run scoreboard players remove @s worldback.timer 1

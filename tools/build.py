@@ -28,6 +28,13 @@ def version_of(pack):
     load = (pack / "data" / pack.name / "function" / "load.mcfunction").read_text()
     if f"{m[1]} v{m[2]} for Minecraft {m[3]}" not in load.splitlines()[0]:
         sys.exit(f"{pack.name}: version in load.mcfunction line 1 differs from pack.mcmeta")
+    # The version is also printed in chat and named by the self-test, so no copy may go stale.
+    for f in sorted(pack.rglob("*")):
+        if not f.is_file() or f.suffix not in (".mcfunction", ".mcmeta", ".json"):
+            continue
+        for found in set(re.findall(r"v(\d+\.\d+\.\d+)", f.read_text())):
+            if found != m[2]:
+                sys.exit(f"{pack.name}: {f.relative_to(pack)} says v{found}, pack.mcmeta says v{m[2]}")
     return m[1], m[2], m[3]
 
 

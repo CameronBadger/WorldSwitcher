@@ -1,4 +1,4 @@
-# WorldSwitcher v3.2.0 for Minecraft 26.4 (needs the Worlds mod)
+# WorldSwitcher v3.3.0 for Minecraft 26.4 (needs the Worlds mod)
 # Formerly WorldBack: scoreboards and storage keep the old name so saved positions carry over
 scoreboard objectives add worldback.id dummy
 scoreboard objectives add worldback.to dummy
@@ -25,4 +25,5 @@ scoreboard players set #count worldback.to 0
 scoreboard players set #setup worldback.id 1
 function worldswitcher:worlds
 scoreboard players set #setup worldback.id 0
-tellraw @a {text:"[WorldSwitcher] Loaded",color:"gold"}
+# The version is printed so the running pack can always be identified from chat
+tellraw @a [{text:"[WorldSwitcher] ",color:"gold"},{text:"v3.3.0 loaded. Sound check: /function worldswitcher:check",color:"yellow"}]
