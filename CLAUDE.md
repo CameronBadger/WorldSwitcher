@@ -31,6 +31,9 @@ pip install mecha beet
 python3 tools/build.py     # check and zip the pack into dist/
 ```
 
+`tools/run_mecha.py` is a wrapper the build calls; it exists only so the checker can
+print on Windows when its output is captured. Do not call it by hand.
+
 The check covers vanilla syntax only. It cannot check `worlds ...` or `if permission ...`, and it does not run anything.
 
 To deploy: remove the pack's old zip from `<world>/datapacks`, add the new one, run `/reload`, confirm with `/datapack list`.

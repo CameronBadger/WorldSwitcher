@@ -51,7 +51,8 @@ def check(pack):
                 line = re.sub(r"(if|unless) permission @s \S+", r"\1 entity @s", line)
                 out.append(line)
             path.write_text("\n".join(out) + "\n")
-        r = subprocess.run([sys.executable, "-m", "mecha", "."], cwd=copy, capture_output=True, text=True)
+        runner = Path(__file__).resolve().parent / "run_mecha.py"
+        r = subprocess.run([sys.executable, str(runner)], cwd=copy, capture_output=True, text=True)
         log = r.stdout + r.stderr
         if r.returncode or "Done!" not in log or re.search(r"\berror\b", log, re.I):
             problems.append(log.strip())
