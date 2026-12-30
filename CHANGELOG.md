@@ -2,6 +2,11 @@
 
 WorldSwitcher (called WorldBack before 3.0.0).
 
+## 3.3.1
+- The reload message no longer advertises the sound self-test; it names the version only. The
+  test itself stays, as `/function worldswitcher:check`.
+- First version confirmed working in game by the owner.
+
 ## 3.3.0
 - The reload message now names the version, so the running pack can be identified from chat.
 - New `/function worldswitcher:check`: plays every sound and both particle effects without

@@ -1,7 +1,7 @@
 # WorldSwitcher
 
 A datapack for one multi-world Minecraft Fabric server. `/trigger <world>` moves a player
-between worlds and returns them to their last position there. Current version: 3.3.0.
+between worlds and returns them to their last position there. Current version: 3.3.1.
 
 The owner may still say "WorldBack". That is WorldSwitcher's name before 3.0.0.
 
@@ -45,13 +45,19 @@ To deploy: remove the pack's old zip from `<world>/datapacks`, add the new one, 
 
 ## Status
 
-Nothing here was ever run on a server by its author; there was no Minecraft server available. What is known:
+**Confirmed working in game by the owner on 2026-12-30, on version 3.3.0.** That is the owner's
+own report, covering the pack as a whole rather than a checklist of individual behaviours. Before
+that date nothing here had ever been run on a server.
+
+What is known:
 
 - The owner reported the early multi-world version (2.0.0) "working well".
 - Inventories were shared at first because worlds had not joined a Worlds group. Fixed by joining them; not a pack bug.
-- **No in-game confirmation yet:** the countdown and its cancelling, the permission denies, and everything added in 3.1.0.
+- Earlier silence from the sounds was not a fault in the pack. The sound names, the command shape
+  and the cancel path were all correct; what was missing was any way to tell which version the
+  server had loaded. The reload message now names it.
 
-Test these first:
+Worth re-checking after any change:
 
 1. `/trigger plots` and back: position, facing and dimension restored, including when leaving from the Nether.
 2. Countdown: finishes at 5 seconds; cancelled by a hit; waits for landing if the player is mid-air at zero; cancelled by logging out.
@@ -122,6 +128,10 @@ Refusals go through `internal/deny` (message, then `internal/fail`); cancellatio
 effects and teleports nobody. It exists because a silent pack has two very different causes: the
 function never ran, or the sound never reached the client. The reload message names the version
 for the same reason, so a stale install can be spotted in one line of chat.
+
+The reload message stopped advertising the test in 3.3.1, once the pack was confirmed working.
+Keep the test itself: it is the fastest way to tell those two causes apart, and it cost a day
+not having it.
 
 ### Permissions
 
