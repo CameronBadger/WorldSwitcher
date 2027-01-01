@@ -80,10 +80,14 @@ def main():
             print(f"FAILED {name}\n  " + "\n  ".join(problems))
             continue
         target = ROOT / "dist" / f"{title}-v{version}-mc{mc}.zip"
+        licence = ROOT / "LICENSE"
+        if not licence.is_file():
+            sys.exit("LICENSE is missing; the GPL needs a copy inside every distributed zip")
         with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted(pack.rglob("*")):
                 if f.is_file():
                     z.write(f, f.relative_to(pack).as_posix())  # pack.mcmeta must sit at the zip root
+            z.write(licence, "LICENSE")  # the GPL requires it to travel with the pack
         print(f"ok {target.relative_to(ROOT)}")
     sys.exit(failed)
 

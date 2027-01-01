@@ -14,7 +14,7 @@ mod. Confirmed working in game on a live server.
 > assistant made by Anthropic, working to the repository owner's instructions. A human decided
 > what it should do and tested it on a live server, but no one has hand-written or line-by-line
 > audited the code. Read it before running it on a world you care about, and keep a backup.
-> See [How this was made](#how-this-was-made).
+> See [How this was made](#how-this-was-made) and [License](#license).
 
 ## What it does
 
@@ -175,6 +175,17 @@ data pack from the internet: read it, try it on a test world first, and keep bac
 
 ## License
 
-[MIT](LICENSE). Use it, change it, ship it; there is no warranty of any kind.
+Copyright (C) 2027 Cameron Badger.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE) as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version.
+
+It is distributed in the hope that it will be useful, but **WITHOUT ANY WARRANTY**, without even
+the implied warranty of merchantability or fitness for a particular purpose. See the
+[GNU General Public License](LICENSE) for more details.
+
+In plain terms: use it, run it, change it and share it freely, but if you distribute a modified
+version you must release your changes under this same license, with the source available.
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.

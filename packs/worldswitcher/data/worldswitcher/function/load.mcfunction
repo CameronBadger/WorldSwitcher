@@ -1,4 +1,6 @@
 # WorldSwitcher v3.3.1 for Minecraft 26.4 (needs the Worlds mod)
+# Copyright (C) 2027 Cameron Badger. Free software under the GNU General Public License,
+# version 3 or later, with NO WARRANTY. See LICENSE or <https://www.gnu.org/licenses/>.
 # Formerly WorldBack: scoreboards and storage keep the old name so saved positions carry over
 scoreboard objectives add worldback.id dummy
 scoreboard objectives add worldback.to dummy
