@@ -183,6 +183,12 @@ Then add a line to `worlds.mcfunction` and run `/reload`.
   description line, so the name in `pack.mcmeta` decides it.
 - `pack.mcmeta` declares formats 95 to 999 so the pack keeps loading after updates. Minecraft 26.4 is data pack format 129. Older versions are untested despite the declared range.
 - Tell the owner about manual steps, and if edited files must be carried over.
+- The repo is public on GitHub as `origin`, at https://github.com/CameronBadger/WorldSwitcher,
+  branch `main`. There is no `gh` CLI on this machine; push with `git`, which needs no sign-in
+  because the owner's GitHub credentials are already stored by Windows. `dist/` is ignored, so a
+  release zip has to be attached to a GitHub release by hand.
+- `README.md` is the public page: written for a server owner installing the pack, not for Claude.
+  Keep it in step with the trigger table, the settings and the permission nodes.
 
 ## Ideas raised, not requested
 
