@@ -10,6 +10,12 @@ mod. Confirmed working in game on a live server.
 > Known as **WorldBack** before version 3.0.0. The scoreboards and storage it uses still carry
 > the old `worldback` name on purpose, so saved positions survive the rename.
 
+> **Written by AI.** This pack, its build tooling and this page were written by Claude, an AI
+> assistant made by Anthropic, working to the repository owner's instructions. A human decided
+> what it should do and tested it on a live server, but no one has hand-written or line-by-line
+> audited the code. Read it before running it on a world you care about, and keep a backup.
+> See [How this was made](#how-this-was-made).
+
 ## What it does
 
 - `/trigger plots` starts a short countdown, then moves the player to the `plots` world.
@@ -146,5 +152,29 @@ disagrees anywhere in the pack, and writes the release zip into `dist/`.
 - If a saved world is deleted, the teleport fails without a message.
 - Cancelling inside the last half second still plays the departure sound, because it has already
   started; the failure sound follows it.
+
+## How this was made
+
+Claude, an AI assistant made by Anthropic, wrote every function in this pack, the build script
+and this README, across a series of sessions with the repository owner. The owner set the
+requirements, edited the behaviour through conversation, ran the pack on a real Fabric server and
+reported back what actually happened in game.
+
+What that means in practice:
+
+- **It has been tested by a human, not just generated.** Version 3.3.1 is the first version
+  confirmed working on a live server, and the notes in `CLAUDE.md` record exactly what was and
+  was not checked.
+- **It has not been formally reviewed.** No human has read every line, and there has been no
+  independent audit or security review.
+- **Some behaviour is still marked unverified in the project notes.** Those notes are kept
+  honest on purpose; read them rather than assuming.
+
+AI-written code can be confidently wrong. Treat this the way you would treat any unfamiliar
+data pack from the internet: read it, try it on a test world first, and keep backups.
+
+## License
+
+[MIT](LICENSE). Use it, change it, ship it; there is no warranty of any kind.
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.

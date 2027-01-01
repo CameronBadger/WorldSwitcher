@@ -189,6 +189,9 @@ Then add a line to `worlds.mcfunction` and run `/reload`.
   release zip has to be attached to a GitHub release by hand.
 - `README.md` is the public page: written for a server owner installing the pack, not for Claude.
   Keep it in step with the trigger table, the settings and the permission nodes.
+- Licensed MIT, copyright Cameron Badger (`LICENSE`). `README.md` and the release notes both
+  state plainly that the pack was written by Claude and tested by the owner, and that no human
+  has line-by-line reviewed it. Keep that disclaimer on both; do not soften it.
 
 ## Ideas raised, not requested
 
